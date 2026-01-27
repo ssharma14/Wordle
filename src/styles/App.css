@@ -71,6 +71,34 @@ h1{
   margin: 0 15px;
 }
 
+.word-length-selector {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.length-btn {
+  padding: 8px 16px;
+  border: 2px solid #538d4e;
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.length-btn:hover {
+  background: #538d4e;
+}
+
+.length-btn.active {
+  background: #538d4e;
+  border-color: #538d4e;
+}
+
 .keyboard {
   max-width: 700px;
   height: 300px;
@@ -175,4 +203,193 @@ h1{
 .bigbutton:hover{
   color: #fff;
   background-color: #538d4e;
+}
+
+/* Front page styles */
+.wordle-game {
+  text-align: center;
+  padding: 40px 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.wordle-game .buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 30px 0;
+}
+
+.wordle-game .buttons button {
+  padding: 12px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #538d4e;
+  color: #fff;
+  transition: background 0.2s;
+}
+
+.wordle-game .buttons button:hover {
+  background: #6aaa5f;
+}
+
+.wordle-game .buttons button:disabled {
+  background: #3a3a3c;
+  cursor: not-allowed;
+}
+
+.wordle-game .footer {
+  margin-top: 50px;
+  color: #818384;
+}
+
+.wordle-game .footer a {
+  color: #538d4e;
+  text-decoration: none;
+}
+
+.wordle-game .footer a:hover {
+  text-decoration: underline;
+}
+
+/* Login form styles */
+.login-form {
+  max-width: 300px;
+  margin: 30px auto;
+}
+
+.login-form .form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.login-form label {
+  display: block;
+  margin-bottom: 5px;
+  color: #818384;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #3a3a3c;
+  border-radius: 5px;
+  background: #121213;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: #538d4e;
+}
+
+.login-form .error {
+  color: #e74c3c;
+  margin-bottom: 15px;
+}
+
+/* Stats styles */
+.stats-container {
+  background: #1a1a1b;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+
+.stats-container h2 {
+  margin-top: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  text-align: left;
+}
+
+.stats p {
+  margin: 0;
+  padding: 10px;
+  background: #3a3a3c;
+  border-radius: 5px;
+}
+
+/* Auth toggle styles */
+.toggle-auth {
+  margin-top: 20px;
+  color: #818384;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #538d4e;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  color: #6aaa5f;
+}
+
+/* Game header styles */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.game-header h1 {
+  margin: 0;
+  padding: 10px 0;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.nav-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #3a3a3c;
+  color: #fff;
+  transition: background 0.2s;
+}
+
+.nav-btn:hover {
+  background: #538d4e;
+}
+
+/* Game result word reveal */
+.correct-word-reveal {
+  font-size: 1.5rem;
+  margin: 20px 0;
+  color: #b49f39;
+  text-transform: uppercase;
+}
+
+.correct-word-reveal strong {
+  color: #538d4e;
+  letter-spacing: 3px;
+}
+
+.correct-word-small {
+  color: #818384;
+  font-size: 0.9rem;
+  margin-top: 10px;
 }

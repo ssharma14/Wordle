@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Wordle clone created using React" />
+    <title>Wordle</title>
+  </head>
+  <body>
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/9.12.0/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.12.0/firebase-analytics.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBTsfvw-_cGv5H1tnx0-q45Ujr10u1G_K4",
+        authDomain: "wordle-8500e.firebaseapp.com",
+        projectId: "wordle-8500e",
+        storageBucket: "wordle-8500e.appspot.com",
+        messagingSenderId: "298197534921",
+        appId: "1:298197534921:web:ea625ea3bb4968d5b92518",
+        measurementId: "G-BCYREELCCM"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const analytics = getAnalytics(app);
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/index.jsx"></script>
+  </body>
+</html>
