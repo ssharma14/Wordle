@@ -16,8 +16,9 @@ const getWordsByLength = (length) => {
 export const generateWordSet = async (wordLength = 5) => {
   const words = getWordsByLength(wordLength);
   const wordSet = new Set(words);
-  const randomWord = words[Math.floor(Math.random() * words.length)];
-  const todaysWord = encodeSolution(randomWord);
 
-  return { wordSet, todaysWord };
+  // same word all day, changes at midnight
+  const dayIndex = Math.floor(Date.now() / 86400000) % words.length;
+
+  return { wordSet, solution: encodeSolution(words[dayIndex]) };
 };

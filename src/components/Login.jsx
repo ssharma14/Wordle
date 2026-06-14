@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCurrentUser, getUserStats } from '../lib/statsApi';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -11,38 +12,19 @@ const Login = () => {
   const [stats, setStats] = useState(null);
   const [isRegister, setIsRegister] = useState(false);
 
+  const loadStats = async (userId) => {
+    const data = await getUserStats(userId);
+    if (data) setStats(data);
+  };
+
   useEffect(() => {
-    checkAuth();
+    getCurrentUser().then((currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        loadStats(currentUser.id);
+      }
+    });
   }, []);
-
-  const checkAuth = async () => {
-    try {
-      const res = await fetch('/api/users/me', {
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (data.user) {
-        setUser(data.user);
-        fetchStats(data.user.id);
-      }
-    } catch (err) {
-      console.error('Auth check failed:', err);
-    }
-  };
-
-  const fetchStats = async (userId) => {
-    try {
-      const res = await fetch(`/api/stats?where[user][equals]=${userId}`, {
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (data.docs && data.docs.length > 0) {
-        setStats(data.docs[0]);
-      }
-    } catch (err) {
-      console.error('Failed to fetch stats:', err);
-    }
-  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -63,7 +45,7 @@ const Login = () => {
 
       if (res.ok && data.user) {
         setUser(data.user);
-        fetchStats(data.user.id);
+        loadStats(data.user.id);
       } else {
         setError(data.errors?.[0]?.message || data.message || 'Login failed');
       }
@@ -119,7 +101,7 @@ const Login = () => {
 
       if (res.ok && data.user) {
         setUser(data.user);
-        fetchStats(data.user.id);
+        loadStats(data.user.id);
       }
     } catch (err) {
       setError('Account created! Please log in.');

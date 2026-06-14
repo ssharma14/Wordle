@@ -1,5 +1,3 @@
-// Stats API utility functions
-
 export const getCurrentUser = async () => {
   try {
     const res = await fetch('/api/users/me', {
