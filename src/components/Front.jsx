@@ -1,18 +1,4 @@
-import { useState, createContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-function CurrentDate() {
-  const getFormattedDate = () => {
-    const today = new Date();
-    return today.toLocaleDateString();
-  };
-
-  const [currentDate] = useState(getFormattedDate());
-
-  return <span>{currentDate}</span>;
-}
-
-export const AppContext = createContext();
 
 const Front = () => {
   const navigate = useNavigate();
@@ -27,15 +13,9 @@ const Front = () => {
       </div>
 
       <div className="footer">
-        {/* Get today's date */}
-        <p><CurrentDate /></p>
+        <p>{new Date().toLocaleDateString()}</p>
         <p>Created by{' '}
-          <a
-            href="https://sshrishti.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-oilers-orange hover:underline"
-          >
+          <a href="https://sshrishti.com" target="_blank" rel="noopener noreferrer">
             Shrishti
           </a>
         </p>

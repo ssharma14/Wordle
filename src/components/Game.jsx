@@ -19,34 +19,40 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
   const [correctWord, setCorrectWord] = useState("");
   const [letterStatus, setLetterStatus] = useState([]);
   const [showResult, setShowResult] = useState(true);
+  const [message, setMessage] = useState("");
   const [gameResult, setGameResult] = useState({
     gameOver: false,
     guessedWord: false,
   });
   const statsSaved = useRef(false);
+  const messageTimer = useRef(null);
 
   useEffect(() => {
     generateWordSet(wordLength).then((words) => {
       setWordSet(words.wordSet);
-      setCorrectWord(words.todaysWord);
+      setCorrectWord(words.solution);
     });
   }, [wordLength]);
 
-  // Save stats when game ends
+  const showMessage = useCallback((text) => {
+    setMessage(text);
+    clearTimeout(messageTimer.current);
+    messageTimer.current = setTimeout(() => setMessage(""), 1500);
+  }, []);
+
+  useEffect(() => () => clearTimeout(messageTimer.current), []);
+
   useEffect(() => {
     if (gameResult.gameOver && !statsSaved.current) {
       statsSaved.current = true;
-      saveGameResult(gameResult.guessedWord, currGuess.guess).then((saved) => {
-        if (saved) {
-          console.log('Stats saved successfully');
-        }
-      });
+      saveGameResult(gameResult.guessedWord, currGuess.guess);
     }
   }, [gameResult.gameOver, gameResult.guessedWord, currGuess.guess]);
 
   const onEnter = useCallback(() => {
+    if (gameResult.gameOver) return;
     if (currGuess.letterpos !== wordLength) {
-      alert("Not enough letters");
+      showMessage("Not enough letters");
       return;
     }
 
@@ -58,7 +64,7 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
     if (wordSet.has(currWord.toLowerCase())) {
       setCurrGuess({ guess: currGuess.guess + 1, letterpos: 0 });
     } else {
-      alert("Not in word list");
+      showMessage("Not in word list");
       return;
     }
 
@@ -72,23 +78,23 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
       setGameResult({ gameOver: true, guessedWord: false });
       setShowResult(true);
     }
-  }, [board, currGuess, wordSet, correctWord, wordLength]);
+  }, [board, currGuess, wordSet, correctWord, wordLength, gameResult.gameOver, showMessage]);
 
   const onDelete = useCallback(() => {
-    if (currGuess.letterpos === 0) return;
+    if (gameResult.gameOver || currGuess.letterpos === 0) return;
     const newBoard = [...board];
     newBoard[currGuess.guess][currGuess.letterpos - 1] = "";
     setBoard(newBoard);
     setCurrGuess({ ...currGuess, letterpos: currGuess.letterpos - 1 });
-  }, [board, currGuess]);
+  }, [board, currGuess, gameResult.gameOver]);
 
   const onSelectLetter = useCallback((keyVal) => {
-    if (currGuess.letterpos >= wordLength) return;
+    if (gameResult.gameOver || currGuess.letterpos >= wordLength) return;
     const newBoard = [...board];
     newBoard[currGuess.guess][currGuess.letterpos] = keyVal;
     setBoard(newBoard);
     setCurrGuess({ ...currGuess, letterpos: currGuess.letterpos + 1 });
-  }, [board, currGuess, wordLength]);
+  }, [board, currGuess, wordLength, gameResult.gameOver]);
 
   const handleCloseResult = useCallback(() => {
     setShowResult(false);
@@ -112,6 +118,7 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
 
   return (
     <div className="wordle-game">
+      {message && <div className="toast">{message}</div>}
       <div className="game-header">
         <h1>Wordle</h1>
         <div className="nav-buttons">
