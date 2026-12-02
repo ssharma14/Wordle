@@ -1,39 +1,15 @@
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext } from 'react';
 import { AppContext } from "./Game";
-import { decodeSolution } from "../lib/encryption";
+
+const STATUS_CLASS = { 0: 'cell cell-wrong', 1: 'cell cell-close', 2: 'cell cell-correct' };
 
 const Cell = ({ letterpos, rowpos }) => {
-  const { board, currGuess, correctWord, setLetterStatus } = useContext(AppContext);
+  const { board, evaluations } = useContext(AppContext);
 
   const letter = board[rowpos][letterpos];
-
-  const status = useMemo(() => {
-    if (!correctWord || letter === "") return -1;
-
-    const decodedWord = decodeSolution(correctWord).toUpperCase();
-    const isCorrect = decodedWord[letterpos] === letter;
-
-    if (isCorrect) return 2;
-    if (decodedWord.includes(letter)) return 1;
-    return 0;
-  }, [letter, letterpos, correctWord]);
-
-  const cellClass = useMemo(() => {
-    const isRevealed = currGuess.guess > rowpos;
-
-    if (status === -1) return 'cell cell-default';
-    if (!isRevealed) return 'cell cell-default';
-    if (status === 0) return 'cell cell-wrong';
-    if (status === 1) return 'cell cell-close';
-    if (status === 2) return 'cell cell-correct';
-    return 'cell cell-default';
-  }, [status, currGuess.guess, rowpos]);
-
-  useEffect(() => {
-    if (currGuess.guess > rowpos && letter && (status === 0 || status === 1 || status === 2)) {
-      setLetterStatus((prev) => [...prev, [letter, status]]);
-    }
-  }, [currGuess.guess, rowpos, letter, status, setLetterStatus]);
+  // evaluations only has entries for rows that have been submitted.
+  const status = evaluations[rowpos]?.[letterpos];
+  const cellClass = letter && status !== undefined ? STATUS_CLASS[status] : 'cell cell-default';
 
   return (
     <div className={cellClass}>{letter}</div>

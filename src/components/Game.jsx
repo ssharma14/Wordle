@@ -6,6 +6,7 @@ import { GameResult } from "./GameResult";
 import { generateWordSet } from "./Words";
 import { decodeSolution } from "../lib/encryption";
 import { saveGameResult } from "../lib/statsApi";
+import { evaluateGuess, keyboardStatuses } from "../lib/evaluate";
 
 export const AppContext = createContext();
 
@@ -17,7 +18,6 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
   const [currGuess, setCurrGuess] = useState({ guess: 0, letterpos: 0 });
   const [wordSet, setWordSet] = useState(new Set());
   const [correctWord, setCorrectWord] = useState("");
-  const [letterStatus, setLetterStatus] = useState([]);
   const [showResult, setShowResult] = useState(true);
   const [message, setMessage] = useState("");
   const [gameResult, setGameResult] = useState({
@@ -25,6 +25,24 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
     guessedWord: false,
   });
   const statsSaved = useRef(false);
+
+  const solution = useMemo(
+    () => (correctWord ? decodeSolution(correctWord).toUpperCase() : ""),
+    [correctWord]
+  );
+
+  // Colours for submitted rows, worked out once per guess instead of per cell.
+  const evaluations = useMemo(() => {
+    if (!solution) return [];
+    return board
+      .slice(0, currGuess.guess)
+      .map((row) => evaluateGuess(row.join(""), solution));
+  }, [board, currGuess.guess, solution]);
+
+  const keyStatuses = useMemo(
+    () => keyboardStatuses(board.slice(0, evaluations.length), evaluations),
+    [board, evaluations]
+  );
   const messageTimer = useRef(null);
 
   useEffect(() => {
@@ -68,7 +86,7 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
       return;
     }
 
-    if (currWord.toLowerCase() === decodeSolution(correctWord)) {
+    if (currWord.toUpperCase() === solution) {
       setGameResult({ gameOver: true, guessedWord: true });
       setShowResult(true);
       return;
@@ -78,11 +96,11 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
       setGameResult({ gameOver: true, guessedWord: false });
       setShowResult(true);
     }
-  }, [board, currGuess, wordSet, correctWord, wordLength, gameResult.gameOver, showMessage]);
+  }, [board, currGuess, wordSet, solution, wordLength, gameResult.gameOver, showMessage]);
 
   const onDelete = useCallback(() => {
     if (gameResult.gameOver || currGuess.letterpos === 0) return;
-    const newBoard = [...board];
+    const newBoard = board.map((row) => [...row]);
     newBoard[currGuess.guess][currGuess.letterpos - 1] = "";
     setBoard(newBoard);
     setCurrGuess({ ...currGuess, letterpos: currGuess.letterpos - 1 });
@@ -90,7 +108,7 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
 
   const onSelectLetter = useCallback((keyVal) => {
     if (gameResult.gameOver || currGuess.letterpos >= wordLength) return;
-    const newBoard = [...board];
+    const newBoard = board.map((row) => [...row]);
     newBoard[currGuess.guess][currGuess.letterpos] = keyVal;
     setBoard(newBoard);
     setCurrGuess({ ...currGuess, letterpos: currGuess.letterpos + 1 });
@@ -109,12 +127,13 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
     onDelete,
     onEnter,
     correctWord,
-    letterStatus,
-    setLetterStatus,
+    solution,
+    evaluations,
+    keyStatuses,
     gameResult,
     setGameResult,
     wordLength,
-  }), [onSelectLetter, board, currGuess, onDelete, onEnter, correctWord, letterStatus, gameResult, wordLength]);
+  }), [onSelectLetter, board, currGuess, onDelete, onEnter, correctWord, solution, evaluations, keyStatuses, gameResult, wordLength]);
 
   return (
     <div className="wordle-game">
