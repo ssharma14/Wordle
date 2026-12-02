@@ -24,7 +24,13 @@ export default buildConfig({
   },
   collections: [Users, Stats],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  // Refuse to start without a real secret: an empty one would let anyone
+  // forge login tokens.
+  secret:
+    process.env.PAYLOAD_SECRET ||
+    (() => {
+      throw new Error('PAYLOAD_SECRET is not set')
+    })(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
