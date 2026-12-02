@@ -13,7 +13,13 @@ function Keyboard() {
 
   const handleKeyboard = useCallback(
     (event) => {
+      // Leave browser shortcuts (Ctrl+R, Cmd+C, ...) alone.
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
       if (event.key === "Enter") {
+        // Stop Enter from also "clicking" a focused button, e.g. the
+        // word-length button just pressed, which would restart the game.
+        event.preventDefault();
         onEnter();
       } else if (event.key === "Backspace") {
         onDelete();

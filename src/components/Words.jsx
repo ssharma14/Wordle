@@ -17,8 +17,10 @@ export const generateWordSet = async (wordLength = 5) => {
   const words = getWordsByLength(wordLength);
   const wordSet = new Set(words);
 
-  // same word all day, changes at midnight
-  const dayIndex = Math.floor(Date.now() / 86400000) % words.length;
+  // Same word all day; changes at the player's local midnight (not UTC).
+  const now = new Date();
+  const localDay = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+  const dayIndex = localDay % words.length;
 
   return { wordSet, solution: encodeSolution(words[dayIndex]) };
 };
