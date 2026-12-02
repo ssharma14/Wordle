@@ -1,11 +1,26 @@
 import type { CollectionConfig } from 'payload'
 
+import { adminOnly, isAdmin, ownStatsOrAdmin } from '../access'
+
 export const Stats: CollectionConfig = {
   slug: 'stats',
   access: {
-    read: ({ req: { user } }) => !!user, // Only authenticated users can read stats
-    create: ({ req: { user } }) => !!user,
-    update: ({ req: { user } }) => !!user,
+    // Each player can only see and change their own stats document.
+    read: ownStatsOrAdmin,
+    create: ({ req: { user } }) => Boolean(user),
+    update: ownStatsOrAdmin,
+    delete: adminOnly,
+  },
+  hooks: {
+    beforeChange: [
+      // Players can't create or move stats onto someone else's account.
+      ({ req, data }) => {
+        if (req.user && !isAdmin(req.user)) {
+          data.user = req.user.id
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
