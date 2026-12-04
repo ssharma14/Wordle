@@ -1,0 +1,14 @@
+# Keep the build context small and secrets out of the image.
+node_modules
+.next
+.env
+.env.*
+!.env.example
+test.env
+tests
+playwright-report
+test-results
+*.tsbuildinfo
+Dockerfile
+docker-compose.yml
+.git

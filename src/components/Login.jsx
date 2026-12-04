@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, getUserStats } from '../lib/statsApi';
+import { apiFetch, clearToken, setToken } from '../lib/auth';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -37,13 +38,13 @@ const Login = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
 
       if (res.ok && data.user) {
+        setToken(data.token);
         setUser(data.user);
         loadStats(data.user.id);
       } else {
@@ -67,7 +68,6 @@ const Login = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
 
@@ -93,13 +93,13 @@ const Login = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
 
       if (res.ok && data.user) {
+        setToken(data.token);
         setUser(data.user);
         loadStats(data.user.id);
       }
@@ -111,14 +111,15 @@ const Login = () => {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/users/logout', {
+      await apiFetch('/api/users/logout', {
         method: 'POST',
-        credentials: 'include',
       });
-      setUser(null);
-      setStats(null);
     } catch (err) {
       console.error('Logout failed:', err);
+    } finally {
+      clearToken();
+      setUser(null);
+      setStats(null);
     }
   };
 

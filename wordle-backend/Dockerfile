@@ -30,7 +30,9 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN \
+# Payload's config refuses to load without a secret. The build only needs a
+# placeholder (scoped to this one command); the real one is set at runtime.
+RUN export PAYLOAD_SECRET=build-only-placeholder-not-used-at-runtime && \
   if [ -f yarn.lock ]; then yarn run build; \
   elif [ -f package-lock.json ]; then npm run build; \
   elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
@@ -41,15 +43,14 @@ RUN \
 FROM base AS runner
 WORKDIR /app
 
-ENV NODE_ENV production
+ENV NODE_ENV=production
 # Uncomment the following line in case you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Remove this line if you do not have this folder
-COPY --from=builder /app/public ./public
+# (No public/ folder in this project, so nothing to copy.)
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
@@ -64,7 +65,7 @@ USER nextjs
 
 EXPOSE 3002
 
-ENV PORT 3002
+ENV PORT=3002
 
 # server.js is created by next build from the standalone output
 # https://nextjs.org/docs/pages/api-reference/next-config-js/output
