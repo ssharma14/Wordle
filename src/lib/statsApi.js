@@ -1,9 +1,12 @@
+import { apiFetch, clearToken, getToken } from './auth';
+
 export const getCurrentUser = async () => {
   try {
-    const res = await fetch('/api/users/me', {
-      credentials: 'include',
-    });
+    if (!getToken()) return null;
+    const res = await apiFetch('/api/users/me');
     const data = await res.json();
+    // An expired or invalid token comes back as no user: forget it.
+    if (!data.user) clearToken();
     return data.user || null;
   } catch (err) {
     console.error('Failed to get current user:', err);
@@ -13,9 +16,7 @@ export const getCurrentUser = async () => {
 
 export const getUserStats = async (userId) => {
   try {
-    const res = await fetch(`/api/stats?where[user][equals]=${userId}`, {
-      credentials: 'include',
-    });
+    const res = await apiFetch(`/api/stats?where[user][equals]=${userId}`);
     const data = await res.json();
     return data.docs?.[0] || null;
   } catch (err) {
@@ -39,12 +40,11 @@ export const createStats = async (userId, won, guesses) => {
       maxStreak: won ? 1 : 0,
       guessDistribution,
     };
-    const res = await fetch('/api/stats', {
+    const res = await apiFetch('/api/stats', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include',
       body: JSON.stringify(payload),
     });
 
@@ -72,12 +72,11 @@ export const updateStats = async (statsId, currentStats, won, guesses) => {
   }
 
   try {
-    const res = await fetch(`/api/stats/${statsId}`, {
+    const res = await apiFetch(`/api/stats/${statsId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include',
       body: JSON.stringify({
         gamesPlayed,
         gamesWon,
