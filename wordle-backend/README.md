@@ -1,67 +1,56 @@
-# Payload Blank Template
+# Wordle backend
 
-This template comes configured with the bare minimum to get started on anything you need.
+The API behind the [Wordle game](../README.md): player accounts and game stats, built with Payload CMS 3 on Next.js 15, with MongoDB.
 
-## Quick start
+## What it does
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+- **Users** (`src/collections/Users.ts`): anyone can sign up from the game. A player can read and update only their own account; deleting accounts is admin-only.
+- **Stats** (`src/collections/Stats.ts`): one document per player with games played, wins, current and best streak, and how many guesses each win took. Players can read and change only their own stats, and can't create stats for anyone else.
+- **Admin panel** at `/admin`: open only to the account whose email matches `ADMIN_EMAIL`. That account can see and manage all players.
 
-## Quick Start - local setup
+The access rules live in `src/access.ts` and are covered by tests in `tests/int/access.int.spec.ts`.
 
-To spin up this template locally, follow these steps:
+The game authenticates with an `Authorization: JWT <token>` header rather than a cookie, because Firebase Hosting strips cookies before forwarding requests to Cloud Run.
 
-### Clone
+## Environment variables
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+Copy `.env.example` to `.env` for local development.
 
-### Development
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | MongoDB connection string |
+| `PAYLOAD_SECRET` | Signs login tokens. Use a long random value; the server won't start without it |
+| `ADMIN_EMAIL` | The only account allowed into `/admin` |
+| `CSRF_ORIGINS`, `CORS_ORIGINS` | Comma-separated sites allowed to use cookie logins: the game's domain(s) and the backend's own URL (for `/admin`) |
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Run it locally
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+You need Node.js 20+, pnpm and a MongoDB database (for example `docker run -d -p 27017:27017 mongo:7`).
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+```bash
+cp .env.example .env   # then fill in the values
+pnpm install
+pnpm dev
+```
 
-#### Docker (Optional)
+The API runs at http://localhost:3000/api and the admin panel at http://localhost:3000/admin.
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+## Tests
 
-To do so, follow these steps:
+```bash
+pnpm test:int   # access-rule and API tests (need MongoDB)
+pnpm test:e2e   # Playwright browser tests
+```
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+## Deploy
 
-## How it works
+Production runs on Google Cloud Run (region `us-central1`) from the Docker image in this folder. `DATABASE_URL` and `PAYLOAD_SECRET` come from Google Secret Manager; the other variables are set on the service.
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+```bash
+IMAGE=us-central1-docker.pkg.dev/<project>/wordle/wordle-backend:<version>
+docker build -t $IMAGE .
+docker push $IMAGE
+gcloud run deploy wordle-backend --image=$IMAGE --region=us-central1
+```
 
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+The service scales to zero when idle and is capped at two instances. The game reaches it through Firebase Hosting's `/api/**` rewrite (see `../firebase.json`).
