@@ -7,24 +7,37 @@ import { generateWordSet } from "./Words";
 import { decodeSolution } from "../lib/encryption";
 import { saveGameResult } from "../lib/statsApi";
 import { evaluateGuess, keyboardStatuses } from "../lib/evaluate";
+import { loadProgress, saveProgress } from "../lib/progress";
 
 export const AppContext = createContext();
 
 const ROWS = 6;
 
-const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
+const Game = ({ wordLength = 5, onWordLengthChange }) => {
   const navigate = useNavigate();
-  const [board, setBoard] = useState(() => createInitialBoard(wordLength));
-  const [currGuess, setCurrGuess] = useState({ guess: 0, letterpos: 0 });
+  // Today's saved game for this word length, if the player already started it.
+  const [saved] = useState(() => loadProgress(wordLength));
+  const [board, setBoard] = useState(() => {
+    const initial = createInitialBoard(wordLength);
+    saved?.guesses.forEach((word, row) => {
+      if (row < ROWS) initial[row] = word.split("");
+    });
+    return initial;
+  });
+  const [currGuess, setCurrGuess] = useState(() => ({
+    guess: Math.min(saved?.guesses.length ?? 0, ROWS),
+    letterpos: 0,
+  }));
   const [wordSet, setWordSet] = useState(new Set());
   const [correctWord, setCorrectWord] = useState("");
   const [showResult, setShowResult] = useState(true);
   const [message, setMessage] = useState("");
-  const [gameResult, setGameResult] = useState({
-    gameOver: false,
-    guessedWord: false,
-  });
-  const statsSaved = useRef(false);
+  const [gameResult, setGameResult] = useState(() => ({
+    gameOver: saved?.gameOver ?? false,
+    guessedWord: saved?.guessedWord ?? false,
+  }));
+  // A game restored after a refresh was already counted in the stats.
+  const statsSaved = useRef(saved?.gameOver ?? false);
 
   const solution = useMemo(
     () => (correctWord ? decodeSolution(correctWord).toUpperCase() : ""),
@@ -66,6 +79,18 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
       saveGameResult(gameResult.guessedWord, currGuess.guess);
     }
   }, [gameResult.gameOver, gameResult.guessedWord, currGuess.guess]);
+
+  // Keep today's guesses so a refresh restores the board instead of resetting it.
+  useEffect(() => {
+    if (currGuess.guess === 0) return;
+    saveProgress(wordLength, {
+      guesses: board.slice(0, currGuess.guess).map((row) => row.join("")),
+      gameOver: gameResult.gameOver,
+      guessedWord: gameResult.guessedWord,
+    });
+    // Only after a guess is submitted, not on every letter typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currGuess.guess, gameResult.gameOver, gameResult.guessedWord, wordLength]);
 
   const onEnter = useCallback(() => {
     if (gameResult.gameOver) return;
@@ -166,7 +191,6 @@ const Game = ({ startNewGame, wordLength = 5, onWordLengthChange }) => {
         </div>
         {gameResult.gameOver && (
           <GameResult
-            onPlayAgain={startNewGame}
             onClose={handleCloseResult}
             isVisible={showResult}
           />

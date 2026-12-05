@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { AppContext } from "./Game";
 import { decodeSolution } from "../lib/encryption";
 
-export const GameResult = ({ onPlayAgain, onClose, isVisible }) => {
+export const GameResult = ({ onClose, isVisible }) => {
   const { currGuess, gameResult, correctWord } = useContext(AppContext);
 
   if (!isVisible) return null;
@@ -25,9 +25,6 @@ export const GameResult = ({ onPlayAgain, onClose, isVisible }) => {
           {gameResult.guessedWord && (
             <p className="correct-word-small">Word: {decodeSolution(correctWord)}</p>
           )}
-          <button className="bigbutton" onClick={onPlayAgain}>
-            Play again
-          </button>
         </div>
       </div>
     </div>
