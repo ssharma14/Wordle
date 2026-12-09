@@ -125,7 +125,7 @@ const Login = () => {
 
   if (user) {
     return (
-      <div className="wordle-game">
+      <main className="wordle-game">
         <h1>Welcome, {user.email}</h1>
 
         <div className="stats-container">
@@ -148,16 +148,17 @@ const Login = () => {
           <button onClick={handleLogout}>Logout</button>
           <button onClick={() => navigate('/')}>Home</button>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="wordle-game">
+    <main className="wordle-game">
       <h1>{isRegister ? 'Create Account' : 'Login'}</h1>
 
       <form onSubmit={isRegister ? handleRegister : handleLogin} className="login-form">
-        {error && <p className="error">{error}</p>}
+        {/* Always rendered so screen readers announce the error when it appears. */}
+        <p className="error" role="alert">{error}</p>
 
         <div className="form-group">
           <label htmlFor="email">Email</label>
@@ -203,7 +204,7 @@ const Login = () => {
           {isRegister ? 'Login' : 'Create one'}
         </button>
       </p>
-    </div>
+    </main>
   );
 };
 

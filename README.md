@@ -1,6 +1,6 @@
-# Wordle
+# Daily Word Game
 
-A daily word-guessing game with 4, 5 and 6-letter modes, player accounts and saved stats.
+A daily word-guessing game inspired by Wordle, with 4, 5 and 6-letter modes, player accounts and saved stats.
 
 **Play it:** https://wordle-8500e.web.app
 

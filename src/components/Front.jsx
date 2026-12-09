@@ -4,8 +4,8 @@ const Front = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="wordle-game">
-      <h1>Wordle</h1>
+    <main className="wordle-game">
+      <h1>Daily Word Game</h1>
       <p>Get 6 chances to guess a 4-letter, 5-letter or 6-letter word</p>
       <div className="buttons">
         <button onClick={() => navigate('/login')}>Login</button>
@@ -16,11 +16,11 @@ const Front = () => {
         <p>{new Date().toLocaleDateString()}</p>
         <p>Created by{' '}
           <a href="https://sshrishti.com" target="_blank" rel="noopener noreferrer">
-            Shrishti
+            Shrishti<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

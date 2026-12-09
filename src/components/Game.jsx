@@ -12,6 +12,11 @@ import { loadProgress, saveProgress } from "../lib/progress";
 export const AppContext = createContext();
 
 const ROWS = 6;
+const STATUS_TEXT = ["not in the word", "in the word, wrong spot", "correct"];
+
+// Spoken summary of a submitted guess, e.g. "CRANE: C correct, R not in the word, ...".
+const describeGuess = (word, statuses) =>
+  `${word}: ${word.split("").map((l, i) => `${l} ${STATUS_TEXT[statuses[i]]}`).join(", ")}.`;
 
 const Game = ({ wordLength = 5, onWordLengthChange }) => {
   const navigate = useNavigate();
@@ -32,6 +37,8 @@ const Game = ({ wordLength = 5, onWordLengthChange }) => {
   const [correctWord, setCorrectWord] = useState("");
   const [showResult, setShowResult] = useState(true);
   const [message, setMessage] = useState("");
+  // Screen-reader text: messages and the result of each guess (colours alone say nothing to them).
+  const [announcement, setAnnouncement] = useState("");
   const [gameResult, setGameResult] = useState(() => ({
     gameOver: saved?.gameOver ?? false,
     guessedWord: saved?.guessedWord ?? false,
@@ -67,11 +74,28 @@ const Game = ({ wordLength = 5, onWordLengthChange }) => {
 
   const showMessage = useCallback((text) => {
     setMessage(text);
+    // Same text twice in a row isn't re-read, so vary it invisibly.
+    setAnnouncement((prev) => (prev === text ? `${text}\u00a0` : text));
     clearTimeout(messageTimer.current);
     messageTimer.current = setTimeout(() => setMessage(""), 1500);
   }, []);
 
   useEffect(() => () => clearTimeout(messageTimer.current), []);
+
+  // Announce each new guess once it's been scored (not rows restored after a refresh).
+  const announcedRows = useRef(null);
+  useEffect(() => {
+    if (!solution) return;
+    if (announcedRows.current === null) {
+      announcedRows.current = evaluations.length;
+      return;
+    }
+    if (evaluations.length > announcedRows.current) {
+      const row = evaluations.length - 1;
+      setAnnouncement(describeGuess(board[row].join(""), evaluations[row]));
+      announcedRows.current = evaluations.length;
+    }
+  }, [evaluations, board, solution]);
 
   useEffect(() => {
     if (gameResult.gameOver && !statsSaved.current) {
@@ -161,19 +185,22 @@ const Game = ({ wordLength = 5, onWordLengthChange }) => {
   }), [onSelectLetter, board, currGuess, onDelete, onEnter, correctWord, solution, evaluations, keyStatuses, gameResult, wordLength]);
 
   return (
-    <div className="wordle-game">
-      {message && <div className="toast">{message}</div>}
+    <main className="wordle-game">
+      <p className="sr-only" role="status">{announcement}</p>
+      {message && <div className="toast" aria-hidden="true">{message}</div>}
       <div className="game-header">
-        <h1>Wordle</h1>
+        <h1>Daily Word Game</h1>
         <div className="nav-buttons">
-          <button onClick={() => navigate('/login')} className="nav-btn">Stats</button>
-          <button onClick={() => navigate('/')} className="nav-btn">Home</button>
+          <button type="button" onClick={() => navigate('/login')} className="nav-btn">Stats</button>
+          <button type="button" onClick={() => navigate('/')} className="nav-btn">Home</button>
         </div>
       </div>
-      <div className="word-length-selector">
+      <div className="word-length-selector" role="group" aria-label="Word length">
         {[4, 5, 6].map((length) => (
           <button
             key={length}
+            type="button"
+            aria-pressed={wordLength === length}
             className={`length-btn${wordLength === length ? ' active' : ''}`}
             onClick={() => onWordLengthChange(length)}
           >
@@ -196,7 +223,7 @@ const Game = ({ wordLength = 5, onWordLengthChange }) => {
           />
         )}
       </AppContext.Provider>
-    </div>
+    </main>
   );
 };
 

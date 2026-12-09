@@ -9,12 +9,14 @@ const KEYS_ROW_3 = ["Z", "X", "C", "V", "B", "N", "M"];
 const ALL_KEYS = new Set([...KEYS_ROW_1, ...KEYS_ROW_2, ...KEYS_ROW_3]);
 
 function Keyboard() {
-  const { onSelectLetter, onEnter, onDelete } = useContext(AppContext);
+  const { onSelectLetter, onEnter, onDelete, gameResult } = useContext(AppContext);
 
   const handleKeyboard = useCallback(
     (event) => {
       // Leave browser shortcuts (Ctrl+R, Cmd+C, ...) alone.
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // Once the game is over, leave Enter/Space to the focused button (e.g. the result's Close).
+      if (gameResult.gameOver) return;
 
       if (event.key === "Enter") {
         // Stop Enter from also "clicking" a focused button, e.g. the
@@ -30,7 +32,7 @@ function Keyboard() {
         }
       }
     },
-    [onSelectLetter, onEnter, onDelete]
+    [onSelectLetter, onEnter, onDelete, gameResult.gameOver]
   );
 
   useEffect(() => {
